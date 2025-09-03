@@ -2,12 +2,14 @@ from locust import User, task, between
 import grpc
 from protos.auth import auth_service_pb2_grpc, login_request_pb2
 from google.protobuf.wrappers_pb2 import StringValue, Int32Value
+from locust.user.task import StopUser
 
 class GrpcUser(User):
+    
     wait_time = between(1, 2)
 
     def on_start(self):
-        with open('certs/excelloncloud.crt', 'rb') as f:
+        with open('D:\LocustgRPC\locustfile\cert\excelloncloud.crt', 'rb') as f:
             trusted_certs = f.read()
         credentials = grpc.ssl_channel_credentials(root_certificates=trusted_certs)
         self.channel = grpc.secure_channel('grpc-loadtst.excelloncloud.com:443', credentials)
@@ -53,3 +55,4 @@ class GrpcUser(User):
                 response=None,
                 exception=e
             )
+        raise StopUser("Login failed, stopping user.") 
