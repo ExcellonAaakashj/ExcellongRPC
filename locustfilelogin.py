@@ -6,8 +6,10 @@ from locust.user.task import StopUser
 
 class GrpcUser(User):
     
-    wait_time = between(1, 2)
-
+    wait_time = between(0.1, 0.1)
+    execution_count = 0
+    max_executions = 150  # Set the maximum number of executions
+    
     def on_start(self):
         with open('D:\LocustgRPC\locustfile\cert\excelloncloud.crt', 'rb') as f:
             trusted_certs = f.read()
@@ -17,42 +19,48 @@ class GrpcUser(User):
 
     @task
     def login(self):
-        import time
-        start_time = time.time()
-        request = login_request_pb2.LoginRequest(
-            UserName=StringValue(value='dms'),
-            Password=StringValue(value='123'),
-            ClientType=Int32Value(value=1)
-        )
-        try:
-            response = self.stub.LogIn(request)
-            total_time = int((time.time() - start_time) * 1000)
-            if getattr(response, 'IsLogInSuccessful', None):
-                self.environment.events.request.fire(
-                    request_type="gRPC",
-                    name="LogIn",
-                    response_time=total_time,
-                    response_length=0,
-                    response=response,
-                    exception=None
-                )
-            else:
+        if self.execution_count < self.max_executions:
+            import time
+            start_time = time.time()
+            request = login_request_pb2.LoginRequest(
+                UserName=StringValue(value='dms'),
+                Password=StringValue(value='123'),
+                ClientType=Int32Value(value=1)
+            )
+            try:
+                response = self.stub.LogIn(request)
+                total_time = int((time.time() - start_time) * 1000)
+                if getattr(response, 'IsLogInSuccessful', None):
+                    self.environment.events.request.fire(
+                        request_type="gRPC",
+                        name="LogIn",
+                        response_time=total_time,
+                        response_length=0,
+                        response=response,
+                        exception=None
+                    )
+                else:
+                    self.environment.events.request.fire(
+                        request_type="gRPC",
+                        name="LogIn",
+                        response_time=total_time,
+                        response_length=0,
+                        response=None,
+                        exception=Exception("Login failed")
+                    )
+            except grpc.RpcError as e:
+                total_time = int((time.time() - start_time) * 1000)
                 self.environment.events.request.fire(
                     request_type="gRPC",
                     name="LogIn",
                     response_time=total_time,
                     response_length=0,
                     response=None,
-                    exception=Exception("Login failed")
+                    exception=e
                 )
-        except grpc.RpcError as e:
-            total_time = int((time.time() - start_time) * 1000)
-            self.environment.events.request.fire(
-                request_type="gRPC",
-                name="LogIn",
-                response_time=total_time,
-                response_length=0,
-                response=None,
-                exception=e
-            )
-        raise StopUser("Login failed, stopping user.") 
+            
+            self.execution_count += 1
+            
+            # Stop after max executions
+            if self.execution_count >= self.max_executions:
+                self.stop(force=True)

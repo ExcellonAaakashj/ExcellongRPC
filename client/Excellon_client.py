@@ -120,10 +120,7 @@ class ExcellonClient:
 
             # manager/auth tokens (wrappers)
             self.manager_key = self._unwrap(getattr(response, "ManagerKey", None))
-            
-            # Only print the extracted values
-            #print("Extracted EntityKey:", self.Guid_key)
-            #print("Extracted ManagerKey:", self.manager_key)
+        
             
             return response
         except grpc.RpcError:
