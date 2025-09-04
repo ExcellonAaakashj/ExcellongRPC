@@ -2,8 +2,6 @@
 import time
 import grpc
 from locust import events
-
-# protos
 from protos.auth import auth_service_pb2_grpc, login_request_pb2
 from protos.navigation import navigation_service_pb2_grpc, navigation_request_pb2
 from protos.action import action_request_pb2 as action_request
@@ -12,20 +10,12 @@ from protos.action import action_service_pb2_grpc
 from protos.base import custom_object_pb2 as base
 from protos.enums import entity_type_names_pb2 as Types_names
 from protos.enums import server_action_type_pb2 as ActionTypes
-
-# wrappers / timestamp / json helper
-from google.protobuf.wrappers_pb2 import StringValue, Int32Value, Int64Value
+from google.protobuf.wrappers_pb2 import StringValue, Int32Value, Int64Value, DoubleValue
 from google.protobuf.timestamp_pb2 import Timestamp
 from google.protobuf.json_format import MessageToJson
 
 
 def _record_locust_request(name: str, request_type: str, func, *args, **kwargs):
-    """
-    Simple wrapper to record a request in Locust UI.
-    - name: the label shown in Locust (e.g. "Login", "SetProperty(CompanyID)")
-    - request_type: e.g. "grpc"
-    - func: callable that performs the grpc call and returns the proto response
-    """
     start = time.time()
     try:
         resp = func(*args, **kwargs)
@@ -69,6 +59,7 @@ class ExcellonClient:
         self.subscription_id = None
         self.manager_key = None
         self.Guid_key = None
+        self.newGuid_key = None
 
     # ---------- helpers ----------
     def _unwrap(self, wrapper):
@@ -159,32 +150,11 @@ class ExcellonClient:
         return _record_locust_request("GetEntity", "grpc", _do_get_entity)
 
     # ---------- generic set_property (matches your working payload exactly) ----------
-    def set_property(
-        self,
-        property_name: str,
-        value,
-        value_type: str,
-        *,
-        entity_type=Types_names.LeadDocument,
+    def set_property( self, property_name: str, value, value_type: str, *,entity_type=Types_names.LeadDocument,
         guid: str = None,
         relation: str = None,
         parent_guid: str = None,
     ):
-        """
-        Build the exact payload you used:
-        action_request.ActionRequest(
-            ActionType=ActionTypes.ServerActionType.Value("SetProperty"),
-            SetPropertyData=set_property.ServerActionSetPropertyData(
-                EntityType=...,
-                Guid=StringValue(value=...),
-                PropertyName=StringValue(value=...),
-                PropertyValue=base.CustomObject(
-                    Type=StringValue(value="System.Int64"),
-                    ValueInt64=Int64Value(value=2)
-                )
-            )
-        )
-        """
 
         def _do_set_property():
             # build CustomObject with Type and the correct value field
@@ -198,6 +168,11 @@ class ExcellonClient:
                 cust.ValueInt64.CopyFrom(Int64Value(value=int(value)))
             elif vt in ("system.int32", "system.int16", "system.int"):
                 cust.ValueInt32.CopyFrom(Int32Value(value=int(value)))
+
+            elif vt == "system.double":
+                # use DoubleValue wrapper
+                cust.ValueDouble.CopyFrom(DoubleValue(value=float(value)))
+                
             elif vt == "system.datetime":
                 ts = Timestamp()
                 # accept either string ISO or Timestamp instance
@@ -228,18 +203,20 @@ class ExcellonClient:
             if relation:
                 set_data.RelationName.CopyFrom(StringValue(value=relation))
 
-            # build the ActionRequest exactly like your working payload
             req = action_request.ActionRequest(
                 ActionType=ActionTypes.ServerActionType.Value("SetProperty"),
                 SetPropertyData=set_data,
             )
 
-            # perform action
             resp = self.action_stub.PerformAction(req, metadata=self._metadata())
             # debug/log line (you can comment out)
             print(f"SetProperty({property_name}) response:", MessageToJson(resp))
-            return resp
+            self.newGuid_key = None
+            action_result = getattr(resp, "ActionResult", None)
+            if action_result:
+                 self.newGuid_key = self._unwrap(getattr(action_result, "NewEntityGuid", None))
 
+            return resp
         return _record_locust_request(f"SetProperty({property_name})", "grpc", _do_set_property)
 
     # ---------- save ----------
