@@ -14,7 +14,7 @@ class VehicleLead_Flow(SequentialTaskSet):
     @task
     def step_1_login(self):
         if not self.Excellonclient.login():
-            raise StopUser()
+            pass
 
     @task
     def step_2_get_entity(self):
@@ -30,7 +30,7 @@ class VehicleLead_Flow(SequentialTaskSet):
 
     @task
     def step_5_enquiry_channel(self):
-        self.Excellonclient.set_property("EnquiryChannel", 2, "System.Int64")
+        self.Excellonclient.set_property("EnquiryChannel", 3, "System.Int16")
 
     @task
     def step_6_lead_type(self):
@@ -42,7 +42,7 @@ class VehicleLead_Flow(SequentialTaskSet):
 
     @task
     def step_8_recorded_date(self):
-        self.Excellonclient.set_property("RecordedDate", "2025-09-04T00:00:00Z", "System.DateTime")
+        self.Excellonclient.set_property("RecordedDate", "2025-09-05T00:00:00Z", "System.DateTime")
 
     @task
     def step_9_owner_contact(self):
@@ -50,7 +50,7 @@ class VehicleLead_Flow(SequentialTaskSet):
 
     @task
     def step_10_firstname(self):
-        self.Excellonclient.set_property("FirstName", "Aakash", "System.String")
+        self.Excellonclient.set_property("FirstName", "Excellom", "System.String")
 
     @task
     def step_11_lastname(self):
@@ -58,11 +58,11 @@ class VehicleLead_Flow(SequentialTaskSet):
 
     @task
     def step_12_gender(self):
-        self.Excellonclient.set_property("Gender", 1, "System.Int64")
+        self.Excellonclient.set_property("Gender", 1, "System.Int16")
 
     @task
     def step_13_mobile(self):
-        self.Excellonclient.set_property("Mobile", "7391008976", "System.String")
+        self.Excellonclient.set_property("Mobile", "7391008966", "System.String")
 
     @task
     def step_14_addressline1(self):
@@ -86,4 +86,5 @@ class VehicleLead_Flow(SequentialTaskSet):
     def step_17_save(self):
         self.Excellonclient.save_action()
         raise StopUser()
+        
 

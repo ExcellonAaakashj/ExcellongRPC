@@ -13,7 +13,7 @@ class Prospect_flow(SequentialTaskSet):
     @task
     def step_1_login(self):
         if not self.Excellonclient.login():
-            raise StopUser()
+            pass
         
     @task
     def step_2_get_entity(self):
@@ -39,7 +39,7 @@ class Prospect_flow(SequentialTaskSet):
 
     @task
     def step_8_set_property(self):
-        self.Excellonclient.set_property("RecordedDate", "2025-09-04T00:00:00Z", "System.DateTime")
+        self.Excellonclient.set_property("RecordedDate", "2025-09-05T00:00:00Z", "System.DateTime")
     
     @task
     def step_9_set_property(self):
@@ -76,4 +76,5 @@ class Prospect_flow(SequentialTaskSet):
     @task
     def step_14_set_property(self):
         self.Excellonclient.save_action()
-        raise StopUser()
+        return
+        

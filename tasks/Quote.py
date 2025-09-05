@@ -12,7 +12,7 @@ class Quote_flow(SequentialTaskSet):
     @task
     def step_1_login(self):
         if not self.Excellonclient.login():
-            raise StopUser()
+            pass
         
     @task
     def step_2_get_entity(self):
@@ -57,4 +57,5 @@ class Quote_flow(SequentialTaskSet):
     @task
     def Save(self):
         self.Excellonclient.save_action()
-        raise StopUser()   
+        raise StopUser()
+         

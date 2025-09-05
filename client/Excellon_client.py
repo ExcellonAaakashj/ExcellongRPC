@@ -11,6 +11,7 @@ from protos.enums import entity_type_names_pb2 as Types_names
 from protos.enums import server_action_type_pb2 as ActionTypes
 from google.protobuf.wrappers_pb2 import StringValue, Int32Value, Int64Value, DoubleValue
 from google.protobuf.timestamp_pb2 import Timestamp
+from protos.datasource import datasource_service_pb2_grpc, datasource_request_pb2, datasource_service_pb2
 from google.protobuf.json_format import MessageToJson
 
 
@@ -51,6 +52,7 @@ class ExcellonClient:
         self.auth_stub = auth_service_pb2_grpc.AuthServiceStub(self.channel)
         self.entity_stub = navigation_service_pb2_grpc.NavigationServiceStub(self.channel)
         self.action_stub = action_service_pb2_grpc.ActionServiceStub(self.channel)
+        self.data_source_stub = datasource_service_pb2_grpc.DataSourceStub(self.channel)
 
         # runtime correlation fields
         self.auth_token = None
@@ -231,3 +233,23 @@ class ExcellonClient:
             return resp
 
         return _record_locust_request("Save", "grpc", _do_save)
+ 
+#------------------Datasource------------------------
+        
+    def Data_source_action(self, companyid: int, fieldid:int):
+        def _data_source():
+            if not self.manager_key:
+                raise (f"ManagerKey not found")
+            
+            req = datasource_request_pb2.DataSourceRequest(
+                  ManagerKey = str(self.manager_key),
+                  FilterCompanyID = companyid,
+                  PageSize = 50,
+                  FieldID = fieldid
+        )
+
+            resp = self.data_source_stub.GetDataSource(req, metadata = self._metadata())
+            print(f"Datasource response:", MessageToJson(resp))
+            return
+        
+        return _record_locust_request("DataSource", "grpc", _data_source)
