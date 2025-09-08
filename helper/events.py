@@ -2,12 +2,7 @@ import time
 from locust import events
 
 def record_locust_request(name, request_type, func, *args, **kwargs):
-    """
-    Wrapper for gRPC calls so Locust can record them.
-    - name: friendly name for the request
-    - request_type: e.g. "grpc"
-    - func: actual gRPC client function
-    """
+
     start_time = time.time()
     try:
         result = func(*args, **kwargs)

@@ -1,0 +1,2 @@
+username,password,CompanyID,BranchID,LeadType,RecordedContactCode,RecordedDate,SourceID,OwnerContactCode,ContactCode,ItemCode,Rate
+dms,123,2,10,2,ES,2025-09-08T00:00:00Z,2,BAL,AD2498912750,00DH31,111111

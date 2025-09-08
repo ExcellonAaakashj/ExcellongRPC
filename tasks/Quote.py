@@ -2,17 +2,26 @@ from locust import SequentialTaskSet, task
 from locust.user.task import StopUser
 from client.Excellon_client import ExcellonClient
 from protos.enums import entity_type_names_pb2 as Types_names
+from utils.user_loader import CSVLoader
+
+quote_csv_load = CSVLoader("quote.csv",round_robin=True)
 
 class Quote_flow(SequentialTaskSet):
     def  on_start(self):
+
+        self.user_data = quote_csv_load.get_user()
+
         self.Excellonclient = ExcellonClient(
             "grpc-loadtst.excelloncloud.com:443",
             "cert/excelloncloud.crt"
         )
     @task
     def step_1_login(self):
-        if not self.Excellonclient.login():
-            pass
+        if not self.Excellonclient.login(
+            UserName=self.user_data["username"],
+            Password=self.user_data["password"]
+        ):
+            print("Login Failed")
         
     @task
     def step_2_get_entity(self):
@@ -21,33 +30,56 @@ class Quote_flow(SequentialTaskSet):
         
     @task
     def step_3_set_property(self):
-        self.Excellonclient.set_property("CompanyID", 2, "System.Int32")
+        self.Excellonclient.set_property(
+            property_name="CompanyID",
+            value=self.user_data["CompanyID"],
+            value_type= "System.Int32"
+            )
 
     @task
     def step_4_set_property(self):
-        self.Excellonclient.set_property("BranchID", 10, "System.Int32")    
+        self.Excellonclient.set_property(
+            property_name="BranchID", 
+            value=self.user_data["BranchID"], 
+            value_type="System.Int32"
+            )    
 
     @task
     def step_5_set_property(self):
-        self.Excellonclient.set_property("ContactCode", "BAL", "System.String")
+        self.Excellonclient.set_property(
+            property_name="ContactCode",
+            value=self.user_data["ContactCode"], 
+            value_type="System.String"
+            )
 
 
     @task
     def step_7_set_property(self):
-        self.Excellonclient.set_property("SalePersonID", 4, "System.Int64")   
+        self.Excellonclient.set_property(
+            property_name="SalePersonID", 
+            value=self.user_data["SalePersonID"], 
+            value_type="System.Int64")   
 
     @task
     def step_8_set_property(self):
-        self.Excellonclient.set_property("DeliveryDate", "2025-09-05T00:00:00Z", "System.DateTime")
+        self.Excellonclient.set_property(
+            property_name="DeliveryDate", 
+            value=self.user_data["DeliveryDate"], 
+            value_type="System.DateTime")
     
     @task
     def step_9_set_property(self):
-        self.Excellonclient.set_property("SourceID", 2, "System.Int64")
+        self.Excellonclient.set_property(
+            property_name="SourceID", 
+            value=self.user_data["SourceID"], 
+            value_type="System.Int64")
 
     @task
     def step_12_set_property(self):
         self.Excellonclient.set_property(
-            "ItemCode", "00DH31", "System.String",
+            property_name="ItemCode", 
+            value=self.user_data["ItemCode"],
+            value_type= "System.String",
             entity_type=Types_names.QuoteLine,
             guid="00000000-0000-0000-0000-000000000000",
             relation="QuoteLines",

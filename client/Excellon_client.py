@@ -13,31 +13,7 @@ from google.protobuf.wrappers_pb2 import StringValue, Int32Value, Int64Value, Do
 from google.protobuf.timestamp_pb2 import Timestamp
 from protos.datasource import datasource_service_pb2_grpc, datasource_request_pb2, datasource_service_pb2
 from google.protobuf.json_format import MessageToJson
-
-
-def _record_locust_request(name: str, request_type: str, func, *args, **kwargs):
-    start = time.time()
-    try:
-        resp = func(*args, **kwargs)
-        elapsed_ms = int((time.time() - start) * 1000)
-        events.request.fire(
-            request_type=request_type,
-            name=name,
-            response_time=elapsed_ms,
-            response_length=0,
-            exception=None,
-        )
-        return resp
-    except Exception as e:
-        elapsed_ms = int((time.time() - start) * 1000)
-        events.request.fire(
-            request_type=request_type,
-            name=name,
-            response_time=elapsed_ms,
-            response_length=0,
-            exception=e,
-        )
-        raise
+from helper.events import record_locust_request
 
 
 class ExcellonClient:
@@ -79,11 +55,11 @@ class ExcellonClient:
         ]
 
     # ---------- login ----------
-    def login(self, username: str = "dms", password: str = "123") -> bool:
+    def login(self, UserName: str , Password=str):
         def _do_login():
             req = login_request_pb2.LoginRequest(
-                UserName=StringValue(value=username),
-                Password=StringValue(value=password),
+                UserName=StringValue(value=UserName),
+                Password=StringValue(value=Password),
                 ClientType=Int32Value(value=1),
             )
             resp = self.auth_stub.LogIn(req)
@@ -94,7 +70,7 @@ class ExcellonClient:
                 return True
             return False
 
-        return _record_locust_request("Login", "grpc", _do_login)
+        return record_locust_request("Login", "grpc", _do_login)
 
     # ---------- get_entity ----------
     def get_entity(self, entity_type=Types_names.LeadDocument, view_id: int = 1928):
@@ -148,7 +124,7 @@ class ExcellonClient:
 
             return resp
 
-        return _record_locust_request("GetEntity", "grpc", _do_get_entity)
+        return record_locust_request("GetEntity", "grpc", _do_get_entity)
 
     # ---------- generic set_property (matches your working payload exactly) ----------
     def set_property( self, property_name: str, value, value_type: str, *,entity_type=Types_names.LeadDocument,
@@ -218,7 +194,7 @@ class ExcellonClient:
                  self.newGuid_key = self._unwrap(getattr(action_result, "NewEntityGuid", None))
 
             return resp
-        return _record_locust_request(f"SetProperty({property_name})", "grpc", _do_set_property)
+        return record_locust_request(f"SetProperty({property_name})", "grpc", _do_set_property)
 
     # ---------- save ----------
     def save_action(self):
@@ -232,7 +208,7 @@ class ExcellonClient:
             print("Save response:", MessageToJson(resp))
             return resp
 
-        return _record_locust_request("Save", "grpc", _do_save)
+        return record_locust_request("Save", "grpc", _do_save)
  
 #------------------Datasource------------------------
         
@@ -252,4 +228,4 @@ class ExcellonClient:
             print(f"Datasource response:", MessageToJson(resp))
             return
         
-        return _record_locust_request("DataSource", "grpc", _data_source)
+        return record_locust_request("DataSource", "grpc", _data_source)

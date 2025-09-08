@@ -1,0 +1,2 @@
+username,password,CompanyID,BranchID,ContactCode,SalePersonID,DeliveryDate,SourceID,ItemCode
+dms,123,2,10,BAL,1,2025-09-09T00:00:00Z,2,00DH49

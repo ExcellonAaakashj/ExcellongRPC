@@ -1,0 +1,2 @@
+username,password,CompanyID,BranchID,EnquiryChannel,LeadType,RecordedContactID,RecordedDate,OwnerContactID,FirstName,LastName,Gender,Mobile,AddressLine1,Zip,ItemCode
+dms,123,2,10,1,2,1,2025-09-08T00:00:00Z,4,Load ,Test,1,7676878765,Excellon,440022,00DH49
